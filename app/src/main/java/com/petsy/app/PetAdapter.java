@@ -47,7 +47,10 @@ public class PetAdapter extends RecyclerView.Adapter<PetAdapter.VH> {
         h.tvInfo.setText(p.getAgeText() + " · " + p.gender);
         h.tvPrice.setText(String.format(Locale.getDefault(), "₹%,.0f", p.price));
 
-        if (p.vaccinated) {
+        if (p.sold) {
+            h.tvStatus.setText("Sold");
+            h.tvStatus.setTextColor(ContextCompat.getColor(h.itemView.getContext(), R.color.muted));
+        } else if (p.vaccinated) {
             h.tvStatus.setText("Vaccinated");
             h.tvStatus.setTextColor(ContextCompat.getColor(h.itemView.getContext(), R.color.teal));
         } else {

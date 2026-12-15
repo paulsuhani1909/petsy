@@ -8,6 +8,7 @@ public class Pet {
     public String gender;
     public double price;
     public boolean vaccinated;
+    public boolean sold;
     public String notes;
 
     public String getAgeText() {

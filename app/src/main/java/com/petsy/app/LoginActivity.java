@@ -47,6 +47,9 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
+        Session.username = user;
+        Session.role = role;
+
         // Intent passes the logged-in user and role to the next screen.
         Intent intent = new Intent(this, MainActivity.class);
         intent.putExtra(Keys.USERNAME, user);

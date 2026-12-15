@@ -8,4 +8,9 @@
         <item>Fish</item>
         <item>Other</item>
     </string-array>
+    <string-array name="payment_modes">
+        <item>Cash</item>
+        <item>UPI</item>
+        <item>Card</item>
+    </string-array>
 </resources>
