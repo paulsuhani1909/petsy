@@ -18,4 +18,14 @@ public final class Fmt {
     public static String invoiceNo(long id) {
         return String.format(Locale.US, "INV-%04d", id);
     }
+
+    /** Short money text for chart labels, for example 950 or 18.5k. */
+    public static String compact(double v) {
+        if (v >= 1000) {
+            String t = String.format(Locale.US, "%.1f", v / 1000.0);
+            if (t.endsWith(".0")) t = t.substring(0, t.length() - 2);
+            return "₹" + t + "k";
+        }
+        return String.format(Locale.US, "₹%.0f", v);
+    }
 }

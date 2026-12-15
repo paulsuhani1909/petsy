@@ -15,8 +15,8 @@ import java.util.Map;
 /** SQLite helper: pets, users, customers, sales and sale items. */
 public class PetDBHelper extends SQLiteOpenHelper {
 
-    private static final String DB_NAME = "petsy.db";
-    private static final int DB_VERSION = 2;
+    public static final String DB_NAME = "petsy.db";
+    public static final int DB_VERSION = 3;
 
     public PetDBHelper(Context context) {
         super(context, DB_NAME, null, DB_VERSION);
@@ -77,15 +77,19 @@ public class PetDBHelper extends SQLiteOpenHelper {
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT,"
                 + "sale_id INTEGER,"
                 + "pet_name TEXT,"
-                + "price REAL)");
+                + "price REAL,"
+                + "category TEXT)");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         if (oldVersion < 2) {
-            // Keep existing pets and users; just add what Phase 2 needs.
+            // Keep existing pets and users; just add what Phase 2 needs
+            // (these tables already include the Phase 3 category column).
             db.execSQL("ALTER TABLE pets ADD COLUMN sold INTEGER DEFAULT 0");
             createPhase2Tables(db);
+        } else if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE sale_items ADD COLUMN category TEXT");
         }
     }
 
@@ -308,6 +312,7 @@ public class PetDBHelper extends SQLiteOpenHelper {
                 item.put("sale_id", saleId);
                 item.put("pet_name", p.name);
                 item.put("price", p.price);
+                item.put("category", p.category);
                 db.insert("sale_items", null, item);
 
                 ContentValues sold = new ContentValues();
@@ -364,6 +369,7 @@ public class PetDBHelper extends SQLiteOpenHelper {
                 SaleItem i = new SaleItem();
                 i.petName = c.getString(c.getColumnIndexOrThrow("pet_name"));
                 i.price = c.getDouble(c.getColumnIndexOrThrow("price"));
+                i.category = c.getString(c.getColumnIndexOrThrow("category"));
                 list.add(i);
             }
         }
@@ -381,5 +387,22 @@ public class PetDBHelper extends SQLiteOpenHelper {
                 new String[]{String.valueOf(cal.getTimeInMillis())})) {
             return c.moveToFirst() ? c.getDouble(0) : 0;
         }
+    }
+
+    /** Revenue and number of pets sold per category, best sellers first. */
+    public List<CategorySales> getCategorySales() {
+        List<CategorySales> list = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT COALESCE(category,'Other'), COUNT(*), SUM(price) FROM sale_items "
+                        + "GROUP BY COALESCE(category,'Other') ORDER BY SUM(price) DESC", null)) {
+            while (c.moveToNext()) {
+                CategorySales cs = new CategorySales();
+                cs.name = c.getString(0);
+                cs.count = c.getInt(1);
+                cs.revenue = c.getDouble(2);
+                list.add(cs);
+            }
+        }
+        return list;
     }
 }

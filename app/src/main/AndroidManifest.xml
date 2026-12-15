@@ -34,6 +34,8 @@
         <activity android:name=".InvoiceActivity" android:exported="false" />
         <activity android:name=".CustomersActivity" android:exported="false" />
         <activity android:name=".CustomerDetailActivity" android:exported="false" />
+        <activity android:name=".DashboardActivity" android:exported="false" />
+        <activity android:name=".ReportsActivity" android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
