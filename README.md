@@ -1,4 +1,4 @@
-# Paw Haven: Pet Shop Management (Android, Java, SQLite)
+# Petsy: Pet Shop Management (Android, Java, SQLite)
 
 Mobile Application Development Lab project (TE7863). Phase 1 covers the splash, login, pet inventory and pet detail screens.
 

@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.pawhaven.app'
+    namespace 'com.petsy.app'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.pawhaven.app"
+        applicationId "com.petsy.app"
         minSdk 24
         targetSdk 34
         versionCode 1

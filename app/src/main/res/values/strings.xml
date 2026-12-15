@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Paw Haven</string>
+    <string name="app_name">Petsy</string>
     <string-array name="pet_categories">
         <item>Dogs</item>
         <item>Cats</item>

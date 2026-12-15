@@ -1,4 +1,4 @@
-package com.pawhaven.app;
+package com.petsy.app;
 
 /** Intent extra keys and role names shared by all screens. */
 public final class Keys {

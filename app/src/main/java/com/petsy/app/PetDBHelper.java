@@ -1,4 +1,4 @@
-package com.pawhaven.app;
+package com.petsy.app;
 
 import android.content.ContentValues;
 import android.content.Context;
@@ -12,7 +12,7 @@ import java.util.List;
 /** SQLite helper: creates the tables and provides CRUD for pets plus a simple login check. */
 public class PetDBHelper extends SQLiteOpenHelper {
 
-    private static final String DB_NAME = "pawhaven.db";
+    private static final String DB_NAME = "petsy.db";
     private static final int DB_VERSION = 1;
 
     public PetDBHelper(Context context) {

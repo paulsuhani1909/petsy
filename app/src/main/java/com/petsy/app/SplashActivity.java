@@ -1,4 +1,4 @@
-package com.pawhaven.app;
+package com.petsy.app;
 
 import android.content.Intent;
 import android.os.Bundle;

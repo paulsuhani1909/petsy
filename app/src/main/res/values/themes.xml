@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.PawHaven" parent="Theme.MaterialComponents.Light.NoActionBar">
+    <style name="Theme.Petsy" parent="Theme.MaterialComponents.Light.NoActionBar">
         <item name="colorPrimary">@color/teal</item>
         <item name="colorPrimaryDark">@color/teal_dark</item>
         <item name="colorSecondary">@color/accent</item>
