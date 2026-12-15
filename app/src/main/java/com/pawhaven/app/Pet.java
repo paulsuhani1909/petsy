@@ -1,0 +1,22 @@
+package com.pawhaven.app;
+
+public class Pet {
+    public long id;
+    public String name;
+    public String category;
+    public int ageMonths;
+    public String gender;
+    public double price;
+    public boolean vaccinated;
+    public String notes;
+
+    public String getAgeText() {
+        if (ageMonths < 12) {
+            return ageMonths + (ageMonths == 1 ? " month" : " months");
+        }
+        int years = ageMonths / 12;
+        int rem = ageMonths % 12;
+        String text = years + (years == 1 ? " year" : " years");
+        return rem > 0 ? text + " " + rem + " mo" : text;
+    }
+}

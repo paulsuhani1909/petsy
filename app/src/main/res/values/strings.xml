@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Paw Haven</string>
+    <string-array name="pet_categories">
+        <item>Dogs</item>
+        <item>Cats</item>
+        <item>Birds</item>
+        <item>Fish</item>
+        <item>Other</item>
+    </string-array>
+</resources>
