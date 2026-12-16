@@ -79,8 +79,19 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Demo logins: admin / admin123 or staff / staff123"
+            android:text="Demo logins: admin / admin123, staff / staff123, customer / customer123"
             android:textColor="@color/muted"
             android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tvSignUp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:padding="8dp"
+            android:text="New customer? Create an account"
+            android:textColor="@color/teal"
+            android:textSize="15sp"
+            android:textStyle="bold" />
     </LinearLayout>
 </ScrollView>

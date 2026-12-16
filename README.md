@@ -1,6 +1,6 @@
 # Petsy: Pet Shop Management (Android, Java, SQLite)
 
-Mobile Application Development Lab project (TE7863). Phase 1 covers splash, login, pet inventory and pet detail. Phase 2 adds customers, sales and billing, PDF receipts and notifications. Phase 3 adds the dashboard, reports and backup.
+Mobile Application Development Lab project (TE7863). Phase 1 covers splash, login, pet inventory and pet detail. Phase 2 adds customers, sales and billing, PDF receipts and notifications. Phase 3 adds the dashboard, reports and backup. Phase 4 adds a customer version, appointments, wishlist, reservations and QR tags.
 
 ## Design
 Palette A, "Teal and coral": teal header, light aqua background, coral-orange accents. The UI is static; there are no custom animations.
@@ -23,6 +23,18 @@ Palette A, "Teal and coral": teal header, light aqua background, coral-orange ac
 - Reports: sales as CSV, sales as a multi-page PDF, and inventory as CSV, for today, the last 7 days, this month or all time. Files go to the share sheet, so you choose where to save them.
 - Backup and restore (admin only): save the database file to any location you pick, and restore it later. Restoring replaces all data and closes the app.
 - Database version 3 stores the pet category on each sold item, which powers the category chart. Older databases upgrade automatically.
+
+## Phase 4 features (customer version and extras)
+- Three roles in one app: admin, staff and customer. Customers sign up themselves (Create an account on the login screen) and see their own screens: Browse, Wishlist, Bookings and Account.
+- Customers browse available pets, save a wishlist, request a reservation, book grooming, vet check-up or boarding appointments, and see their order history and invoices.
+- Staff get a Requests tab: approve or reject reservations (an approved reservation holds the pet for that customer) and confirm, complete or cancel appointments.
+- Appointment reminders: a notification one hour before the appointment (or in about a minute if it is sooner, which makes it easy to test).
+- QR pet tags: every pet has a QR code on its detail screen (staff view). The Scan button on the staff and customer screens opens the pet from its tag.
+- Database version 4 adds wishlist, reservations and appointments tables; older databases upgrade automatically.
+- Everything is stored in the same on-phone SQLite database. A customer on a different phone would need an online backend, which is not part of this project.
+
+## Demo logins
+`admin` / `admin123`, `staff` / `staff123`, `customer` / `customer123`
 
 ## Lab syllabus mapping
 | Exp | Topic | Where |

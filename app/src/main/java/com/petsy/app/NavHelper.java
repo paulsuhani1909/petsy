@@ -13,7 +13,7 @@ public final class NavHelper {
     private NavHelper() {}
 
     public static void setup(Activity activity, int activeId) {
-        int[] ids = {R.id.navPets, R.id.navSales, R.id.navCustomers, R.id.navDashboard};
+        int[] ids = {R.id.navPets, R.id.navSales, R.id.navCustomers, R.id.navRequests, R.id.navDashboard};
         for (int id : ids) {
             TextView tab = activity.findViewById(id);
             boolean active = id == activeId;
@@ -34,6 +34,8 @@ public final class NavHelper {
             intent = new Intent(from, SalesActivity.class);
         } else if (target == R.id.navCustomers) {
             intent = new Intent(from, CustomersActivity.class);
+        } else if (target == R.id.navRequests) {
+            intent = new Intent(from, RequestsActivity.class);
         } else {
             intent = new Intent(from, DashboardActivity.class);
         }

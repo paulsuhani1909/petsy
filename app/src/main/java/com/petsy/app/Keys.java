@@ -10,4 +10,5 @@ public final class Keys {
     public static final String USERNAME = "username";
     public static final String ROLE = "role";
     public static final String ROLE_ADMIN = "admin";
+    public static final String ROLE_CUSTOMER = "customer";
 }

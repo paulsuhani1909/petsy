@@ -50,6 +50,9 @@ public class PetAdapter extends RecyclerView.Adapter<PetAdapter.VH> {
         if (p.sold) {
             h.tvStatus.setText("Sold");
             h.tvStatus.setTextColor(ContextCompat.getColor(h.itemView.getContext(), R.color.muted));
+        } else if (p.reservedFor > 0) {
+            h.tvStatus.setText("Reserved");
+            h.tvStatus.setTextColor(ContextCompat.getColor(h.itemView.getContext(), R.color.accent));
         } else if (p.vaccinated) {
             h.tvStatus.setText("Vaccinated");
             h.tvStatus.setTextColor(ContextCompat.getColor(h.itemView.getContext(), R.color.teal));

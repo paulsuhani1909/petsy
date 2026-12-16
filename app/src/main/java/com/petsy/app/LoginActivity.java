@@ -29,31 +29,35 @@ public class LoginActivity extends AppCompatActivity {
         Button btnLogin = findViewById(R.id.btnLogin);
 
         btnLogin.setOnClickListener(v -> attemptLogin());
+        findViewById(R.id.tvSignUp).setOnClickListener(v ->
+                startActivity(new Intent(this, SignUpActivity.class)));
     }
 
     private void attemptLogin() {
-        String user = String.valueOf(etUsername.getText()).trim();
+        String name = String.valueOf(etUsername.getText()).trim();
         String pass = String.valueOf(etPassword.getText());
         tilPassword.setError(null);
 
-        if (user.isEmpty() || pass.isEmpty()) {
+        if (name.isEmpty() || pass.isEmpty()) {
             Toast.makeText(this, "Enter username and password", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        String role = db.checkLogin(user, pass);
-        if (role == null) {
+        User user = db.login(name, pass);
+        if (user == null) {
             tilPassword.setError("Wrong username or password");
             return;
         }
 
-        Session.username = user;
-        Session.role = role;
+        Session.username = user.username;
+        Session.role = user.role;
+        Session.customerId = user.customerId;
 
-        // Intent passes the logged-in user and role to the next screen.
-        Intent intent = new Intent(this, MainActivity.class);
-        intent.putExtra(Keys.USERNAME, user);
-        intent.putExtra(Keys.ROLE, role);
+        // Customers get their own screens; staff and admins get the shop screens.
+        boolean customer = Keys.ROLE_CUSTOMER.equals(user.role);
+        Intent intent = new Intent(this, customer ? CustomerHomeActivity.class : MainActivity.class);
+        intent.putExtra(Keys.USERNAME, user.username);
+        intent.putExtra(Keys.ROLE, user.role);
         startActivity(intent);
         finish();
     }

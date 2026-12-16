@@ -12,7 +12,8 @@
         android:layout_weight="1"
         android:gravity="center"
         android:text="Pets"
-        android:textColor="@color/muted" />
+        android:textColor="@color/muted"
+        android:textSize="12sp" />
 
     <TextView
         android:id="@+id/navSales"
@@ -21,7 +22,8 @@
         android:layout_weight="1"
         android:gravity="center"
         android:text="Sales"
-        android:textColor="@color/muted" />
+        android:textColor="@color/muted"
+        android:textSize="12sp" />
 
     <TextView
         android:id="@+id/navCustomers"
@@ -30,7 +32,18 @@
         android:layout_weight="1"
         android:gravity="center"
         android:text="Customers"
-        android:textColor="@color/muted" />
+        android:textColor="@color/muted"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/navRequests"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="Requests"
+        android:textColor="@color/muted"
+        android:textSize="12sp" />
 
     <TextView
         android:id="@+id/navDashboard"
@@ -39,5 +52,6 @@
         android:layout_weight="1"
         android:gravity="center"
         android:text="Dashboard"
-        android:textColor="@color/muted" />
+        android:textColor="@color/muted"
+        android:textSize="12sp" />
 </LinearLayout>

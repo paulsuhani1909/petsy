@@ -6,4 +6,11 @@ public final class Session {
 
     public static String username = "";
     public static String role = "staff";
+    public static long customerId = 0; // set only for customer logins
+
+    public static void clear() {
+        username = "";
+        role = "staff";
+        customerId = 0;
+    }
 }

@@ -86,7 +86,7 @@ public class NewSaleActivity extends AppCompatActivity {
         }
         for (Pet p : available) {
             CheckBox cb = new CheckBox(this);
-            cb.setText(p.name + "  ·  " + Fmt.rupees(p.price));
+            cb.setText(p.name + "  ·  " + Fmt.rupees(p.price) + (p.reservedFor > 0 ? "  ·  reserved" : ""));
             cb.setTextColor(getResources().getColor(R.color.ink, getTheme()));
             cb.setTextSize(16);
             cb.setOnCheckedChangeListener((b, checked) -> recalculate());

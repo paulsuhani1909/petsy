@@ -60,6 +60,17 @@ public final class NotificationHelper {
         }
     }
 
+    /** Appointment reminder; also used by ReminderReceiver. */
+    @SuppressLint("MissingPermission")
+    public static void showReminder(Context ctx, int id, String title, String text) {
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(ctx,
+                Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        createChannel(ctx);
+        NotificationManagerCompat.from(ctx).notify(id, build(ctx, title, text));
+    }
+
     private static Notification build(Context ctx, String title, String text) {
         Intent open = new Intent(ctx, MainActivity.class);
         open.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);

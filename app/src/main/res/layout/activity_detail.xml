@@ -70,6 +70,18 @@
                 <TextView android:id="@+id/tvVaccinated" style="@style/Value" />
                 <TextView style="@style/Label" android:text="Health notes" />
                 <TextView android:id="@+id/tvNotes" style="@style/Value" />
+                <TextView
+                    android:id="@+id/tvQrLabel"
+                    style="@style/Label"
+                    android:text="Pet tag (scan with Petsy)"
+                    android:visibility="gone" />
+                <ImageView
+                    android:id="@+id/ivQr"
+                    android:layout_width="160dp"
+                    android:layout_height="160dp"
+                    android:layout_marginTop="8dp"
+                    android:contentDescription="Pet tag QR code"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </ScrollView>

@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.journeyapps.barcodescanner.ScanContract;
 
 import java.util.List;
 
@@ -40,6 +41,13 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
 
+    private final ActivityResultLauncher<com.journeyapps.barcodescanner.ScanOptions> scanner =
+            registerForActivityResult(new ScanContract(), result -> {
+                if (result.getContents() != null) {
+                    ScanHelper.openPet(this, result.getContents());
+                }
+            });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -49,10 +57,12 @@ public class MainActivity extends AppCompatActivity {
         String user = getIntent().getStringExtra(Keys.USERNAME);
         if (user != null) {
             Session.username = user;
-            Session.role = getIntent().getStringExtra(Keys.ROLE);
+            String role = getIntent().getStringExtra(Keys.ROLE);
+            Session.role = role == null ? "staff" : role;
         }
-        if (Session.username.isEmpty()) {
-            startActivity(new Intent(this, LoginActivity.class));
+        if (!AuthHelper.requireLogin(this)) return;
+        if (Keys.ROLE_CUSTOMER.equals(Session.role)) {
+            startActivity(new Intent(this, CustomerHomeActivity.class));
             finish();
             return;
         }
@@ -63,6 +73,8 @@ public class MainActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.tvGreeting)).setText("Hi, " + Session.username + " (" + Session.role + ")");
         tvCount = findViewById(R.id.tvCount);
         tvEmpty = findViewById(R.id.tvEmpty);
+        findViewById(R.id.tvScan).setOnClickListener(v -> scanner.launch(ScanHelper.options()));
+        findViewById(R.id.tvLogout).setOnClickListener(v -> AuthHelper.logout(this));
 
         RecyclerView recycler = findViewById(R.id.recyclerPets);
         recycler.setLayoutManager(new LinearLayoutManager(this));
