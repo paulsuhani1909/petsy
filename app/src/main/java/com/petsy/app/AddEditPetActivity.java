@@ -1,16 +1,25 @@
 package com.petsy.app;
 
+import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
+import android.widget.ImageView;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.google.android.material.textfield.TextInputEditText;
+
+import java.io.IOException;
 
 public class AddEditPetActivity extends AppCompatActivity {
 
@@ -19,7 +28,14 @@ public class AddEditPetActivity extends AppCompatActivity {
     private Spinner spCategory;
     private RadioGroup rgGender;
     private CheckBox cbVaccinated;
+    private ImageView ivPhoto;
     private Pet editing; // null when adding a new pet
+    private byte[] photo; // the picture that will be saved, or null
+
+    private final ActivityResultLauncher<PickVisualMediaRequest> pickPhoto =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
+                if (uri != null) loadPhoto(uri);
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,6 +50,7 @@ public class AddEditPetActivity extends AppCompatActivity {
         spCategory = findViewById(R.id.spCategory);
         rgGender = findViewById(R.id.rgGender);
         cbVaccinated = findViewById(R.id.cbVaccinated);
+        ivPhoto = findViewById(R.id.ivPhotoPreview);
 
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
                 this, R.array.pet_categories, android.R.layout.simple_spinner_item);
@@ -42,14 +59,46 @@ public class AddEditPetActivity extends AppCompatActivity {
 
         findViewById(R.id.tvCancel).setOnClickListener(v -> finish());
         findViewById(R.id.btnSave).setOnClickListener(v -> save());
+        findViewById(R.id.btnPhoto).setOnClickListener(v -> pickPhoto.launch(
+                new PickVisualMediaRequest.Builder()
+                        .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                        .build()));
+        findViewById(R.id.btnRemovePhoto).setOnClickListener(v -> {
+            photo = null;
+            showPhoto();
+        });
 
         long id = getIntent().getLongExtra(Keys.PET_ID, -1);
         if (id != -1) {
             editing = db.getPet(id);
             if (editing != null) {
                 ((TextView) findViewById(R.id.tvTitle)).setText("Edit pet");
+                photo = editing.photo;
                 fillForm(editing, adapter);
             }
+        }
+        showPhoto();
+    }
+
+    private void loadPhoto(Uri uri) {
+        try {
+            photo = PhotoHelper.fromUri(this, uri);
+            showPhoto();
+        } catch (IOException e) {
+            Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void showPhoto() {
+        Bitmap bmp = PhotoHelper.toBitmap(photo);
+        if (bmp != null) {
+            ivPhoto.clearColorFilter();
+            ivPhoto.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            ivPhoto.setImageBitmap(bmp);
+        } else {
+            ivPhoto.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            ivPhoto.setImageResource(R.drawable.ic_paw);
+            ivPhoto.setColorFilter(ContextCompat.getColor(this, R.color.teal));
         }
     }
 
@@ -94,6 +143,7 @@ public class AddEditPetActivity extends AppCompatActivity {
         p.price = Double.parseDouble(priceText);
         p.vaccinated = cbVaccinated.isChecked();
         p.notes = String.valueOf(etNotes.getText()).trim();
+        p.photo = photo;
 
         if (editing != null) {
             db.updatePet(p);

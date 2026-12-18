@@ -19,15 +19,25 @@
             android:id="@+id/tile"
             android:layout_width="76dp"
             android:layout_height="76dp"
-            android:background="@drawable/bg_tile">
+            android:background="@drawable/bg_tile"
+            android:clipToOutline="true">
 
             <ImageView
+                android:id="@+id/ivPaw"
                 android:layout_width="38dp"
                 android:layout_height="38dp"
                 android:layout_gravity="center"
                 android:contentDescription="Pet"
                 android:src="@drawable/ic_paw"
                 app:tint="@color/accent" />
+
+            <ImageView
+                android:id="@+id/ivPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Pet photo"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
         </FrameLayout>
 
         <LinearLayout

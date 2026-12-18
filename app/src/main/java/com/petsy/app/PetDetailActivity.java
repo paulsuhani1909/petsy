@@ -33,6 +33,16 @@ public class PetDetailActivity extends AppCompatActivity {
         petId = getIntent().getLongExtra(Keys.PET_ID, -1);
         customer = Keys.ROLE_CUSTOMER.equals(Session.role);
 
+        View btnHealth = findViewById(R.id.btnHealth);
+        if (!customer) {
+            btnHealth.setVisibility(View.VISIBLE);
+            btnHealth.setOnClickListener(v -> {
+                Intent intent = new Intent(this, HealthActivity.class);
+                intent.putExtra(Keys.PET_ID, petId);
+                startActivity(intent);
+            });
+        }
+
         findViewById(R.id.tvBack).setOnClickListener(v -> finish());
         btnSecondary = findViewById(R.id.btnDelete);
         Button btnPrimary = findViewById(R.id.btnEdit);
@@ -73,6 +83,15 @@ public class PetDetailActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.tvVaccinated)).setText(pet.vaccinated ? "Vaccinated" : "Not vaccinated");
         String notes = pet.notes == null || pet.notes.trim().isEmpty() ? "None" : pet.notes;
         ((TextView) findViewById(R.id.tvNotes)).setText(notes);
+
+        Bitmap photo = PhotoHelper.toBitmap(pet.photo);
+        ImageView ivPhoto = findViewById(R.id.ivPhotoDetail);
+        if (photo != null) {
+            ivPhoto.setImageBitmap(photo);
+            ivPhoto.setVisibility(View.VISIBLE);
+        } else {
+            ivPhoto.setVisibility(View.GONE);
+        }
 
         if (customer) {
             updateWishlistButton();

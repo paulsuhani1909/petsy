@@ -24,4 +24,21 @@
         <item>Vet check-up</item>
         <item>Boarding</item>
     </string-array>
+    <string-array name="product_categories">
+        <item>Food</item>
+        <item>Toys</item>
+        <item>Cages and tanks</item>
+        <item>Medicine</item>
+        <item>Grooming</item>
+        <item>Other</item>
+    </string-array>
+    <string-array name="health_types">
+        <item>Vaccination</item>
+        <item>Medication</item>
+        <item>Check-up</item>
+    </string-array>
+    <string-array name="staff_roles">
+        <item>staff</item>
+        <item>admin</item>
+    </string-array>
 </resources>

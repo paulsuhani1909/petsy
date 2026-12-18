@@ -71,6 +71,16 @@
                         android:textColor="@color/accent"
                         app:cornerRadius="14dp"
                         app:strokeColor="@color/accent" />
+<com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnProductsCsv"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="10dp"
+                        android:text="Accessories stock as CSV"
+                        android:textColor="@color/accent"
+                        app:cornerRadius="14dp"
+                        app:strokeColor="@color/accent" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView

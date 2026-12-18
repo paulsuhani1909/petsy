@@ -1,9 +1,11 @@
 package com.petsy.app;
 
+import android.graphics.Bitmap;
 import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -64,6 +66,16 @@ public class PetAdapter extends RecyclerView.Adapter<PetAdapter.VH> {
         GradientDrawable bg = (GradientDrawable) h.tile.getBackground().mutate();
         bg.setColor(ContextCompat.getColor(h.itemView.getContext(), tileColor(p.category)));
 
+        Bitmap photo = PhotoHelper.toBitmap(p.photo);
+        if (photo != null) {
+            h.ivPhoto.setImageBitmap(photo);
+            h.ivPhoto.setVisibility(View.VISIBLE);
+            h.ivPaw.setVisibility(View.GONE);
+        } else {
+            h.ivPhoto.setVisibility(View.GONE);
+            h.ivPaw.setVisibility(View.VISIBLE);
+        }
+
         h.itemView.setOnClickListener(v -> listener.onPetClick(p));
     }
 
@@ -82,11 +94,14 @@ public class PetAdapter extends RecyclerView.Adapter<PetAdapter.VH> {
 
     static class VH extends RecyclerView.ViewHolder {
         final View tile;
+        final ImageView ivPhoto, ivPaw;
         final TextView tvName, tvInfo, tvStatus, tvPrice;
 
         VH(@NonNull View itemView) {
             super(itemView);
             tile = itemView.findViewById(R.id.tile);
+            ivPhoto = itemView.findViewById(R.id.ivPhoto);
+            ivPaw = itemView.findViewById(R.id.ivPaw);
             tvName = itemView.findViewById(R.id.tvName);
             tvInfo = itemView.findViewById(R.id.tvInfo);
             tvStatus = itemView.findViewById(R.id.tvStatus);

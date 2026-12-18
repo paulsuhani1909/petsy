@@ -60,6 +60,17 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
+                <ImageView
+                    android:id="@+id/ivPhotoDetail"
+                    android:layout_width="match_parent"
+                    android:layout_height="220dp"
+                    android:layout_marginBottom="16dp"
+                    android:background="@drawable/bg_tile"
+                    android:clipToOutline="true"
+                    android:contentDescription="Pet photo"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone" />
+
                 <TextView style="@style/Label" android:text="Category" />
                 <TextView android:id="@+id/tvCategory" style="@style/Value" />
                 <TextView style="@style/Label" android:text="Age" />
@@ -82,6 +93,18 @@
                     android:layout_marginTop="8dp"
                     android:contentDescription="Pet tag QR code"
                     android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnHealth"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="16dp"
+                    android:text="Health records"
+                    android:textColor="@color/teal"
+                    android:visibility="gone"
+                    app:cornerRadius="14dp"
+                    app:strokeColor="@color/teal" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </ScrollView>

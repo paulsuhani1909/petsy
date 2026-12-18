@@ -25,6 +25,8 @@ public class NewSaleActivity extends AppCompatActivity {
     private final List<Customer> customers = new ArrayList<>();
     private final List<Pet> available = new ArrayList<>();
     private final List<CheckBox> boxes = new ArrayList<>();
+    private final List<Product> products = new ArrayList<>();
+    private final List<Integer> quantities = new ArrayList<>();
 
     private Spinner spCustomer, spPayment;
     private TextInputEditText etDiscount, etGst;
@@ -47,7 +49,7 @@ public class NewSaleActivity extends AppCompatActivity {
 
         db = new PetDBHelper(this);
         ((TextView) findViewById(R.id.tvHeaderTitle)).setText("New sale");
-        ((TextView) findViewById(R.id.tvHeaderSub)).setText("Pick a customer and pets");
+        ((TextView) findViewById(R.id.tvHeaderSub)).setText("Pick a customer, pets and items");
         TextView back = findViewById(R.id.tvHeaderBack);
         back.setVisibility(View.VISIBLE);
         back.setOnClickListener(v -> finish());
@@ -94,6 +96,43 @@ public class NewSaleActivity extends AppCompatActivity {
             list.addView(cb);
         }
 
+        // Accessories and food, with a quantity stepper for each product that is in stock.
+        LinearLayout productList = findViewById(R.id.listProducts);
+        products.addAll(db.getSellableProducts());
+        if (products.isEmpty()) {
+            TextView empty = new TextView(this);
+            empty.setText("No accessories in stock");
+            empty.setTextColor(getResources().getColor(R.color.muted, getTheme()));
+            productList.addView(empty);
+        }
+        for (int i = 0; i < products.size(); i++) {
+            final int index = i;
+            Product p = products.get(i);
+            quantities.add(0);
+
+            View row = getLayoutInflater().inflate(R.layout.item_cart_line, productList, false);
+            ((TextView) row.findViewById(R.id.tvCartName)).setText(
+                    p.name + "\n" + Fmt.rupees(p.price) + "  ·  " + p.quantity + " in stock");
+            TextView tvQty = row.findViewById(R.id.tvQty);
+            row.findViewById(R.id.btnMinus).setOnClickListener(v -> {
+                if (quantities.get(index) > 0) {
+                    quantities.set(index, quantities.get(index) - 1);
+                    tvQty.setText(String.valueOf(quantities.get(index)));
+                    recalculate();
+                }
+            });
+            row.findViewById(R.id.btnPlus).setOnClickListener(v -> {
+                if (quantities.get(index) < p.quantity) {
+                    quantities.set(index, quantities.get(index) + 1);
+                    tvQty.setText(String.valueOf(quantities.get(index)));
+                    recalculate();
+                } else {
+                    Toast.makeText(this, "Only " + p.quantity + " in stock", Toast.LENGTH_SHORT).show();
+                }
+            });
+            productList.addView(row);
+        }
+
         etDiscount.addTextChangedListener(watcher);
         etGst.addTextChangedListener(watcher);
         findViewById(R.id.btnComplete).setOnClickListener(v -> completeSale());
@@ -117,9 +156,26 @@ public class NewSaleActivity extends AppCompatActivity {
         return chosen;
     }
 
+    private List<CartLine> selectedLines() {
+        List<CartLine> lines = new ArrayList<>();
+        for (int i = 0; i < products.size(); i++) {
+            int qty = quantities.get(i);
+            if (qty > 0) {
+                CartLine line = new CartLine();
+                line.productId = products.get(i).id;
+                line.name = products.get(i).name;
+                line.unitPrice = products.get(i).price;
+                line.qty = qty;
+                lines.add(line);
+            }
+        }
+        return lines;
+    }
+
     private Sale buildSale() {
         double subtotal = 0;
         for (Pet p : selectedPets()) subtotal += p.price;
+        for (CartLine l : selectedLines()) subtotal += l.unitPrice * l.qty;
         Sale sale = new Sale();
         sale.calculate(subtotal, number(etDiscount, 100), number(etGst, 100));
         return sale;
@@ -135,8 +191,9 @@ public class NewSaleActivity extends AppCompatActivity {
 
     private void completeSale() {
         List<Pet> chosen = selectedPets();
-        if (chosen.isEmpty()) {
-            Toast.makeText(this, "Select at least one pet", Toast.LENGTH_SHORT).show();
+        List<CartLine> lines = selectedLines();
+        if (chosen.isEmpty() && lines.isEmpty()) {
+            Toast.makeText(this, "Select at least one pet or item", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -153,7 +210,7 @@ public class NewSaleActivity extends AppCompatActivity {
         sale.payment = spPayment.getSelectedItem().toString();
         sale.createdAt = System.currentTimeMillis();
 
-        long saleId = db.createSale(sale, chosen);
+        long saleId = db.createSale(sale, chosen, lines);
         NotificationHelper.checkAndNotify(this, db); // stock just changed
 
         Intent intent = new Intent(this, InvoiceActivity.class);

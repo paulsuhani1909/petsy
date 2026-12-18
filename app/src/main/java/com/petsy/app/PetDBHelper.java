@@ -16,7 +16,7 @@ import java.util.Map;
 public class PetDBHelper extends SQLiteOpenHelper {
 
     public static final String DB_NAME = "petsy.db";
-    public static final int DB_VERSION = 4;
+    public static final int DB_VERSION = 5;
 
     public PetDBHelper(Context context) {
         super(context, DB_NAME, null, DB_VERSION);
@@ -34,7 +34,8 @@ public class PetDBHelper extends SQLiteOpenHelper {
                 + "vaccinated INTEGER DEFAULT 0,"
                 + "notes TEXT,"
                 + "sold INTEGER DEFAULT 0,"
-                + "reserved_for INTEGER DEFAULT 0)");
+                + "reserved_for INTEGER DEFAULT 0,"
+                + "photo BLOB)");
         db.execSQL("CREATE TABLE users ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT,"
                 + "username TEXT UNIQUE,"
@@ -43,6 +44,7 @@ public class PetDBHelper extends SQLiteOpenHelper {
                 + "customer_id INTEGER DEFAULT 0)");
         createPhase2Tables(db);
         createPhase4Tables(db);
+        createPhase5Tables(db);
 
         insertUser(db, "admin", "admin123", Keys.ROLE_ADMIN, 0);
         insertUser(db, "staff", "staff123", "staff", 0);
@@ -58,6 +60,7 @@ public class PetDBHelper extends SQLiteOpenHelper {
         c.put("address", "12 MG Road");
         long customerId = db.insert("customers", null, c);
         insertUser(db, "customer", "customer123", Keys.ROLE_CUSTOMER, customerId);
+        seedPhase5(db);
     }
 
     private void createPhase2Tables(SQLiteDatabase db) {
@@ -98,7 +101,8 @@ public class PetDBHelper extends SQLiteOpenHelper {
                 + "customer_id INTEGER,"
                 + "customer_name TEXT,"
                 + "status TEXT,"
-                + "created_at INTEGER)");
+                + "created_at INTEGER,"
+                + "approved_at INTEGER DEFAULT 0)");
         db.execSQL("CREATE TABLE appointments ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT,"
                 + "customer_id INTEGER,"
@@ -108,6 +112,64 @@ public class PetDBHelper extends SQLiteOpenHelper {
                 + "notes TEXT,"
                 + "status TEXT,"
                 + "created_at INTEGER)");
+    }
+
+    private void createPhase5Tables(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE products ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                + "name TEXT NOT NULL,"
+                + "category TEXT,"
+                + "quantity INTEGER DEFAULT 0,"
+                + "price REAL,"
+                + "low_limit INTEGER DEFAULT 5)");
+        db.execSQL("CREATE TABLE suppliers ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                + "name TEXT NOT NULL,"
+                + "phone TEXT,"
+                + "email TEXT,"
+                + "address TEXT)");
+        db.execSQL("CREATE TABLE purchases ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                + "supplier_id INTEGER,"
+                + "supplier_name TEXT,"
+                + "product_id INTEGER,"
+                + "product_name TEXT,"
+                + "quantity INTEGER,"
+                + "unit_cost REAL,"
+                + "created_at INTEGER)");
+        db.execSQL("CREATE TABLE health_records ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                + "pet_id INTEGER,"
+                + "type TEXT,"
+                + "title TEXT,"
+                + "date INTEGER,"
+                + "next_due INTEGER DEFAULT 0,"
+                + "notes TEXT)");
+    }
+
+    /** A few sample accessories and one supplier so the new screens are not empty. */
+    private void seedPhase5(SQLiteDatabase db) {
+        Object[][] items = {
+                {"Dog food (5 kg)", "Food", 12, 850.0, 5},
+                {"Cat litter", "Grooming", 8, 420.0, 5},
+                {"Chew toy", "Toys", 20, 150.0, 5},
+                {"Bird cage", "Cages and tanks", 3, 1800.0, 5},
+        };
+        for (Object[] i : items) {
+            ContentValues v = new ContentValues();
+            v.put("name", (String) i[0]);
+            v.put("category", (String) i[1]);
+            v.put("quantity", (Integer) i[2]);
+            v.put("price", (Double) i[3]);
+            v.put("low_limit", (Integer) i[4]);
+            db.insert("products", null, v);
+        }
+        ContentValues s = new ContentValues();
+        s.put("name", "PetCare Wholesale");
+        s.put("phone", "9812345670");
+        s.put("email", "sales@petcare.example");
+        s.put("address", "Industrial Estate");
+        db.insert("suppliers", null, s);
     }
 
     @Override
@@ -127,6 +189,12 @@ public class PetDBHelper extends SQLiteOpenHelper {
             // Demo customer login linked to the first customer, if there is one.
             db.execSQL("INSERT OR IGNORE INTO users (username, password, role, customer_id) "
                     + "SELECT 'customer', 'customer123', 'customer', id FROM customers ORDER BY id LIMIT 1");
+        }
+        if (oldVersion < 5) {
+            db.execSQL("ALTER TABLE pets ADD COLUMN photo BLOB");
+            db.execSQL("ALTER TABLE reservations ADD COLUMN approved_at INTEGER DEFAULT 0");
+            createPhase5Tables(db);
+            seedPhase5(db);
         }
     }
 
@@ -176,6 +244,7 @@ public class PetDBHelper extends SQLiteOpenHelper {
         v.put("notes", p.notes);
         v.put("sold", p.sold ? 1 : 0);
         v.put("reserved_for", p.reservedFor);
+        v.put("photo", p.photo);
         return v;
     }
 
@@ -191,6 +260,7 @@ public class PetDBHelper extends SQLiteOpenHelper {
         p.notes = c.getString(c.getColumnIndexOrThrow("notes"));
         p.sold = c.getInt(c.getColumnIndexOrThrow("sold")) == 1;
         p.reservedFor = c.getLong(c.getColumnIndexOrThrow("reserved_for"));
+        p.photo = c.getBlob(c.getColumnIndexOrThrow("photo"));
         return p;
     }
 
@@ -216,6 +286,14 @@ public class PetDBHelper extends SQLiteOpenHelper {
 
     /** Lists pets, optionally filtered by a name search and a category ("All" means no filter). */
     public List<Pet> getPets(String query, String category) {
+        return getPets(query, category, 0, 0);
+    }
+
+    /**
+     * sort: 0 newest, 1 price low to high, 2 price high to low, 3 youngest first, 4 name A to Z.
+     * availability: 0 all, 1 available, 2 sold, 3 reserved.
+     */
+    public List<Pet> getPets(String query, String category, int sort, int availability) {
         List<Pet> list = new ArrayList<>();
         StringBuilder where = new StringBuilder("1=1");
         List<String> args = new ArrayList<>();
@@ -227,13 +305,35 @@ public class PetDBHelper extends SQLiteOpenHelper {
             where.append(" AND category=?");
             args.add(category);
         }
+        if (availability == 1) {
+            where.append(" AND sold=0");
+        } else if (availability == 2) {
+            where.append(" AND sold=1");
+        } else if (availability == 3) {
+            where.append(" AND sold=0 AND reserved_for>0");
+        }
         try (Cursor c = getReadableDatabase().query("pets", null, where.toString(),
-                args.toArray(new String[0]), null, null, "sold ASC, id DESC")) {
+                args.toArray(new String[0]), null, null, "sold ASC, " + orderBy(sort))) {
             while (c.moveToNext()) {
                 list.add(fromCursor(c));
             }
         }
         return list;
+    }
+
+    private static String orderBy(int sort) {
+        switch (sort) {
+            case 1:
+                return "price ASC";
+            case 2:
+                return "price DESC";
+            case 3:
+                return "age_months ASC";
+            case 4:
+                return "name COLLATE NOCASE ASC";
+            default:
+                return "id DESC";
+        }
     }
 
     /** Pets that have not been sold yet. */
@@ -333,6 +433,10 @@ public class PetDBHelper extends SQLiteOpenHelper {
 
     /** Saves the sale and its items, and marks the pets as sold, all in one transaction. */
     public long createSale(Sale s, List<Pet> pets) {
+        return createSale(s, pets, new ArrayList<CartLine>());
+    }
+
+    public long createSale(Sale s, List<Pet> pets, List<CartLine> lines) {
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
         try {
@@ -361,6 +465,16 @@ public class PetDBHelper extends SQLiteOpenHelper {
                 db.update("pets", sold, "id=?", new String[]{String.valueOf(p.id)});
                 db.execSQL("UPDATE reservations SET status='Completed' WHERE pet_id=? AND status IN ('Pending','Approved')",
                         new Object[]{p.id});
+            }
+            for (CartLine line : lines) {
+                ContentValues item = new ContentValues();
+                item.put("sale_id", saleId);
+                item.put("pet_name", line.qty > 1 ? line.name + " ×" + line.qty : line.name);
+                item.put("price", line.unitPrice * line.qty);
+                item.put("category", "Accessories");
+                db.insert("sale_items", null, item);
+                db.execSQL("UPDATE products SET quantity = MAX(quantity - ?, 0) WHERE id=?",
+                        new Object[]{line.qty, line.productId});
             }
             db.setTransactionSuccessful();
             return saleId;
@@ -491,6 +605,10 @@ public class PetDBHelper extends SQLiteOpenHelper {
 
     /** Pets a customer can see: unsold, and not reserved for somebody else. */
     public List<Pet> getBrowsePets(String query, String category, long customerId) {
+        return getBrowsePets(query, category, customerId, 0);
+    }
+
+    public List<Pet> getBrowsePets(String query, String category, long customerId, int sort) {
         List<Pet> list = new ArrayList<>();
         StringBuilder where = new StringBuilder("sold=0 AND (reserved_for=0 OR reserved_for=?)");
         List<String> args = new ArrayList<>();
@@ -504,7 +622,7 @@ public class PetDBHelper extends SQLiteOpenHelper {
             args.add(category);
         }
         try (Cursor c = getReadableDatabase().query("pets", null, where.toString(),
-                args.toArray(new String[0]), null, null, "id DESC")) {
+                args.toArray(new String[0]), null, null, orderBy(sort))) {
             while (c.moveToNext()) list.add(fromCursor(c));
         }
         return list;
@@ -600,13 +718,14 @@ public class PetDBHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = getWritableDatabase();
         ContentValues v = new ContentValues();
         v.put("status", status);
+        if ("Approved".equals(status)) v.put("approved_at", System.currentTimeMillis());
         db.update("reservations", v, "id=?", new String[]{String.valueOf(id)});
 
         ContentValues pet = new ContentValues();
         if ("Approved".equals(status)) {
             pet.put("reserved_for", r.customerId);
             db.update("pets", pet, "id=? AND sold=0", new String[]{String.valueOf(r.petId)});
-        } else if ("Rejected".equals(status) || "Cancelled".equals(status)) {
+        } else if ("Rejected".equals(status) || "Cancelled".equals(status) || "Expired".equals(status)) {
             pet.put("reserved_for", 0);
             db.update("pets", pet, "id=? AND reserved_for=?",
                     new String[]{String.valueOf(r.petId), String.valueOf(r.customerId)});
@@ -655,5 +774,278 @@ public class PetDBHelper extends SQLiteOpenHelper {
         ContentValues v = new ContentValues();
         v.put("status", status);
         getWritableDatabase().update("appointments", v, "id=?", new String[]{String.valueOf(id)});
+    }
+
+    // ------------------------------------------------------------- products
+
+    private ContentValues toValues(Product p) {
+        ContentValues v = new ContentValues();
+        v.put("name", p.name);
+        v.put("category", p.category);
+        v.put("quantity", p.quantity);
+        v.put("price", p.price);
+        v.put("low_limit", p.lowLimit);
+        return v;
+    }
+
+    private Product productFromCursor(Cursor c) {
+        Product p = new Product();
+        p.id = c.getLong(c.getColumnIndexOrThrow("id"));
+        p.name = c.getString(c.getColumnIndexOrThrow("name"));
+        p.category = c.getString(c.getColumnIndexOrThrow("category"));
+        p.quantity = c.getInt(c.getColumnIndexOrThrow("quantity"));
+        p.price = c.getDouble(c.getColumnIndexOrThrow("price"));
+        p.lowLimit = c.getInt(c.getColumnIndexOrThrow("low_limit"));
+        return p;
+    }
+
+    public long insertProduct(Product p) {
+        return getWritableDatabase().insert("products", null, toValues(p));
+    }
+
+    public int updateProduct(Product p) {
+        return getWritableDatabase().update("products", toValues(p), "id=?",
+                new String[]{String.valueOf(p.id)});
+    }
+
+    public int deleteProduct(long id) {
+        return getWritableDatabase().delete("products", "id=?", new String[]{String.valueOf(id)});
+    }
+
+    public void addStock(long productId, int qty) {
+        getWritableDatabase().execSQL("UPDATE products SET quantity = quantity + ? WHERE id=?",
+                new Object[]{qty, productId});
+    }
+
+    private List<Product> queryProducts(String where) {
+        List<Product> list = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().query("products", null, where, null,
+                null, null, "name COLLATE NOCASE ASC")) {
+            while (c.moveToNext()) list.add(productFromCursor(c));
+        }
+        return list;
+    }
+
+    public List<Product> getProducts() {
+        return queryProducts(null);
+    }
+
+    /** Products that can go into a sale (at least one in stock). */
+    public List<Product> getSellableProducts() {
+        return queryProducts("quantity>0");
+    }
+
+    public List<Product> getLowStockProducts() {
+        return queryProducts("quantity<=low_limit");
+    }
+
+    // ------------------------------------------------------------ suppliers
+
+    private ContentValues toValues(Supplier s) {
+        ContentValues v = new ContentValues();
+        v.put("name", s.name);
+        v.put("phone", s.phone);
+        v.put("email", s.email);
+        v.put("address", s.address);
+        return v;
+    }
+
+    public long insertSupplier(Supplier s) {
+        return getWritableDatabase().insert("suppliers", null, toValues(s));
+    }
+
+    public int updateSupplier(Supplier s) {
+        return getWritableDatabase().update("suppliers", toValues(s), "id=?",
+                new String[]{String.valueOf(s.id)});
+    }
+
+    public int deleteSupplier(long id) {
+        return getWritableDatabase().delete("suppliers", "id=?", new String[]{String.valueOf(id)});
+    }
+
+    public List<Supplier> getSuppliers() {
+        List<Supplier> list = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().query("suppliers", null, null, null,
+                null, null, "name COLLATE NOCASE ASC")) {
+            while (c.moveToNext()) {
+                Supplier s = new Supplier();
+                s.id = c.getLong(c.getColumnIndexOrThrow("id"));
+                s.name = c.getString(c.getColumnIndexOrThrow("name"));
+                s.phone = c.getString(c.getColumnIndexOrThrow("phone"));
+                s.email = c.getString(c.getColumnIndexOrThrow("email"));
+                s.address = c.getString(c.getColumnIndexOrThrow("address"));
+                list.add(s);
+            }
+        }
+        return list;
+    }
+
+    // ------------------------------------------------------------ purchases
+
+    /** Records the purchase and adds the quantity to the product's stock. */
+    public long addPurchase(Purchase p) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            ContentValues v = new ContentValues();
+            v.put("supplier_id", p.supplierId);
+            v.put("supplier_name", p.supplierName);
+            v.put("product_id", p.productId);
+            v.put("product_name", p.productName);
+            v.put("quantity", p.quantity);
+            v.put("unit_cost", p.unitCost);
+            v.put("created_at", p.createdAt);
+            long id = db.insert("purchases", null, v);
+            if (p.productId > 0) {
+                db.execSQL("UPDATE products SET quantity = quantity + ? WHERE id=?",
+                        new Object[]{p.quantity, p.productId});
+            }
+            db.setTransactionSuccessful();
+            return id;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public List<Purchase> getPurchases() {
+        List<Purchase> list = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().query("purchases", null, null, null,
+                null, null, "created_at DESC")) {
+            while (c.moveToNext()) {
+                Purchase p = new Purchase();
+                p.id = c.getLong(c.getColumnIndexOrThrow("id"));
+                p.supplierId = c.getLong(c.getColumnIndexOrThrow("supplier_id"));
+                p.supplierName = c.getString(c.getColumnIndexOrThrow("supplier_name"));
+                p.productId = c.getLong(c.getColumnIndexOrThrow("product_id"));
+                p.productName = c.getString(c.getColumnIndexOrThrow("product_name"));
+                p.quantity = c.getInt(c.getColumnIndexOrThrow("quantity"));
+                p.unitCost = c.getDouble(c.getColumnIndexOrThrow("unit_cost"));
+                p.createdAt = c.getLong(c.getColumnIndexOrThrow("created_at"));
+                list.add(p);
+            }
+        }
+        return list;
+    }
+
+    // ------------------------------------------------------- health records
+
+    /** Saves the record. A vaccination record also marks the pet as vaccinated. */
+    public long addHealthRecord(HealthRecord r) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues v = new ContentValues();
+        v.put("pet_id", r.petId);
+        v.put("type", r.type);
+        v.put("title", r.title);
+        v.put("date", r.date);
+        v.put("next_due", r.nextDue);
+        v.put("notes", r.notes);
+        long id = db.insert("health_records", null, v);
+        if ("Vaccination".equals(r.type)) {
+            ContentValues pet = new ContentValues();
+            pet.put("vaccinated", 1);
+            db.update("pets", pet, "id=?", new String[]{String.valueOf(r.petId)});
+        }
+        return id;
+    }
+
+    public int deleteHealthRecord(long id) {
+        return getWritableDatabase().delete("health_records", "id=?", new String[]{String.valueOf(id)});
+    }
+
+    public List<HealthRecord> getHealthRecords(long petId) {
+        List<HealthRecord> list = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().query("health_records", null, "pet_id=?",
+                new String[]{String.valueOf(petId)}, null, null, "date DESC, id DESC")) {
+            while (c.moveToNext()) {
+                HealthRecord r = new HealthRecord();
+                r.id = c.getLong(c.getColumnIndexOrThrow("id"));
+                r.petId = c.getLong(c.getColumnIndexOrThrow("pet_id"));
+                r.type = c.getString(c.getColumnIndexOrThrow("type"));
+                r.title = c.getString(c.getColumnIndexOrThrow("title"));
+                r.date = c.getLong(c.getColumnIndexOrThrow("date"));
+                r.nextDue = c.getLong(c.getColumnIndexOrThrow("next_due"));
+                r.notes = c.getString(c.getColumnIndexOrThrow("notes"));
+                list.add(r);
+            }
+        }
+        return list;
+    }
+
+    /**
+     * Number of unsold pets with a follow-up due by the given time. A follow-up only counts while
+     * it is the latest record of its type for that pet, so a newer record clears it.
+     */
+    public int countHealthDue(long until) {
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT COUNT(DISTINCT h.pet_id) FROM health_records h JOIN pets p ON p.id = h.pet_id "
+                        + "WHERE p.sold=0 AND h.next_due>0 AND h.next_due<=? "
+                        + "AND NOT EXISTS (SELECT 1 FROM health_records h2 WHERE h2.pet_id=h.pet_id "
+                        + "AND h2.type=h.type AND h2.date>h.date)",
+                new String[]{String.valueOf(until)})) {
+            return c.moveToFirst() ? c.getInt(0) : 0;
+        }
+    }
+
+    // -------------------------------------------------------- staff accounts
+
+    public List<User> getStaffUsers() {
+        List<User> list = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT id, username, role FROM users WHERE role IN ('admin','staff') "
+                        + "ORDER BY username COLLATE NOCASE", null)) {
+            while (c.moveToNext()) {
+                User u = new User();
+                u.id = c.getLong(0);
+                u.username = c.getString(1);
+                u.role = c.getString(2);
+                list.add(u);
+            }
+        }
+        return list;
+    }
+
+    /** Returns false if the username is already taken. */
+    public boolean addStaffUser(String username, String password, String role) {
+        if (usernameExists(username)) return false;
+        insertUser(getWritableDatabase(), username, password, role, 0);
+        return true;
+    }
+
+    public void deleteUser(long id) {
+        getWritableDatabase().delete("users", "id=?", new String[]{String.valueOf(id)});
+    }
+
+    public void resetPassword(long id, String password) {
+        ContentValues v = new ContentValues();
+        v.put("password", password);
+        getWritableDatabase().update("users", v, "id=?", new String[]{String.valueOf(id)});
+    }
+
+    // ------------------------------------------------------ housekeeping
+
+    /** Approved reservations are held for 3 days; after that the pet goes back on sale. */
+    public int releaseExpiredReservations() {
+        long cutoff = System.currentTimeMillis() - 3L * 24 * 60 * 60 * 1000;
+        List<Long> expired = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT id FROM reservations WHERE status='Approved' AND approved_at>0 AND approved_at<?",
+                new String[]{String.valueOf(cutoff)})) {
+            while (c.moveToNext()) expired.add(c.getLong(0));
+        }
+        for (long id : expired) setReservationStatus(id, "Expired");
+        return expired.size();
+    }
+
+    public int todaySalesCount() {
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT COUNT(*) FROM sales WHERE created_at>=?",
+                new String[]{String.valueOf(cal.getTimeInMillis())})) {
+            return c.moveToFirst() ? c.getInt(0) : 0;
+        }
     }
 }

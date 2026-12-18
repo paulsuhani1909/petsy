@@ -45,6 +45,14 @@
             android:name=".BookAppointmentActivity"
             android:exported="false" />
 
+        <activity android:name=".ProductsActivity" android:exported="false" />
+        <activity android:name=".SuppliersActivity" android:exported="false" />
+        <activity android:name=".HealthActivity" android:exported="false" />
+        <activity android:name=".StaffActivity" android:exported="false" />
+
+        <receiver
+            android:name=".SummaryReceiver"
+            android:exported="false" />
         <receiver
             android:name=".ReminderReceiver"
             android:exported="false" />

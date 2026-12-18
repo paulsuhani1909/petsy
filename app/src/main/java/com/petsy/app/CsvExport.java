@@ -62,6 +62,17 @@ public final class CsvExport {
         return file;
     }
 
+    public static File productsCsv(Context ctx, List<Product> products) throws IOException {
+        File file = exportFile(ctx, "petsy-accessories.csv");
+        try (Writer w = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
+            w.write(row("Name", "Category", "In stock", "Price", "Low-stock limit"));
+            for (Product p : products) {
+                w.write(row(p.name, p.category, String.valueOf(p.quantity), num(p.price), String.valueOf(p.lowLimit)));
+            }
+        }
+        return file;
+    }
+
     public static File inventoryCsv(Context ctx, List<Pet> pets) throws IOException {
         File file = exportFile(ctx, "petsy-inventory.csv");
         try (Writer w = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {

@@ -2,6 +2,7 @@ package com.petsy.app;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -46,6 +47,16 @@ public class DashboardActivity extends AppCompatActivity {
 
         findViewById(R.id.btnReports).setOnClickListener(v ->
                 startActivity(new Intent(this, ReportsActivity.class)));
+        findViewById(R.id.btnProducts).setOnClickListener(v ->
+                startActivity(new Intent(this, ProductsActivity.class)));
+        findViewById(R.id.btnSuppliers).setOnClickListener(v ->
+                startActivity(new Intent(this, SuppliersActivity.class)));
+        View btnStaff = findViewById(R.id.btnStaff);
+        if (Keys.ROLE_ADMIN.equals(Session.role)) {
+            btnStaff.setOnClickListener(v -> startActivity(new Intent(this, StaffActivity.class)));
+        } else {
+            btnStaff.setVisibility(View.GONE);
+        }
         NavHelper.setup(this, R.id.navDashboard);
     }
 

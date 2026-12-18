@@ -34,6 +34,16 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
+            <TextView
+                style="@style/Label"
+                android:layout_marginTop="16dp"
+                android:text="Accessories and food" />
+            <LinearLayout
+                android:id="@+id/listProducts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

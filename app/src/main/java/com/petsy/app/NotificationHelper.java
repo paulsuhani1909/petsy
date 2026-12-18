@@ -24,6 +24,8 @@ public final class NotificationHelper {
     private static final int LOW_STOCK_LIMIT = 2;
     private static final int ID_LOW_STOCK = 1;
     private static final int ID_VACCINATION = 2;
+    private static final int ID_SUPPLIES = 3;
+    private static final int ID_HEALTH = 4;
 
     private NotificationHelper() {}
 
@@ -57,6 +59,25 @@ public final class NotificationHelper {
             nm.notify(ID_VACCINATION, build(ctx, "Vaccination due", text));
         } else {
             nm.cancel(ID_VACCINATION);
+        }
+
+        StringBuilder supplies = new StringBuilder();
+        for (Product p : db.getLowStockProducts()) {
+            if (supplies.length() > 0) supplies.append(", ");
+            supplies.append(p.name).append(" (").append(p.quantity).append(" left)");
+        }
+        if (supplies.length() > 0) {
+            nm.notify(ID_SUPPLIES, build(ctx, "Supplies running low", supplies.toString()));
+        } else {
+            nm.cancel(ID_SUPPLIES);
+        }
+
+        int due = db.countHealthDue(System.currentTimeMillis() + 7L * 24 * 60 * 60 * 1000);
+        if (due > 0) {
+            nm.notify(ID_HEALTH, build(ctx, "Health follow-ups due",
+                    due + (due == 1 ? " pet has" : " pets have") + " a vaccination or check-up due within a week"));
+        } else {
+            nm.cancel(ID_HEALTH);
         }
     }
 

@@ -62,10 +62,12 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.VH> {
                 break;
             case "Pending":
             case "Requested":
+            case "Overdue":
+            case "Due soon":
                 color = R.color.accent;
                 break;
             default:
-                color = R.color.muted;
+                color = r.status.startsWith("Low") ? R.color.accent : R.color.muted;
         }
         h.tvStatus.setTextColor(ContextCompat.getColor(h.itemView.getContext(), color));
         h.itemView.setOnClickListener(v -> listener.onRowClick(r));

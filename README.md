@@ -1,6 +1,6 @@
 # Petsy: Pet Shop Management (Android, Java, SQLite)
 
-Mobile Application Development Lab project (TE7863). Phase 1 covers splash, login, pet inventory and pet detail. Phase 2 adds customers, sales and billing, PDF receipts and notifications. Phase 3 adds the dashboard, reports and backup. Phase 4 adds a customer version, appointments, wishlist, reservations and QR tags.
+Mobile Application Development Lab project (TE7863). Phase 1 covers splash, login, pet inventory and pet detail. Phase 2 adds customers, sales and billing, PDF receipts and notifications. Phase 3 adds the dashboard, reports and backup. Phase 4 adds a customer version, appointments, wishlist, reservations and QR tags. Phase 5 adds stock, suppliers, health records, photos and staff management.
 
 ## Design
 Palette A, "Teal and coral": teal header, light aqua background, coral-orange accents. The UI is static; there are no custom animations.
@@ -32,6 +32,18 @@ Palette A, "Teal and coral": teal header, light aqua background, coral-orange ac
 - QR pet tags: every pet has a QR code on its detail screen (staff view). The Scan button on the staff and customer screens opens the pet from its tag.
 - Database version 4 adds wishlist, reservations and appointments tables; older databases upgrade automatically.
 - Everything is stored in the same on-phone SQLite database. A customer on a different phone would need an online backend, which is not part of this project.
+
+## Phase 5 features
+- Pet photos: choose a picture when adding or editing a pet. It is shrunk and stored inside the database, so backups include it. Photos show on the pet list and detail screens.
+- Sort pets by newest, price, age or name, and filter the staff list by available, sold or reserved. Customers can sort too.
+- Accessories and food stock (Dashboard, then Accessories and food stock): add, edit and delete products, add stock, and a low-stock alert. Products can be sold in the New sale screen with a quantity stepper; stock goes down automatically and they appear on the invoice and in the category chart as Accessories.
+- Suppliers and purchases: keep supplier details and record purchases; a purchase adds to the product's stock.
+- Pet health records: a vaccination, medication and check-up timeline for each pet (staff view). A follow-up date triggers a Health follow-ups notification a week ahead, and a vaccination record marks the pet as vaccinated.
+- Staff accounts (admin only): add staff or admin accounts, reset passwords, delete accounts (never the one you are signed in with, and always at least one admin).
+- Daily sales summary notification at 8 pm, scheduled whenever staff open the app.
+- Approved reservations are held for 3 days, then released automatically.
+- Accessories stock can be exported as CSV from Reports and backup.
+- Database version 5 adds photos, products, suppliers, purchases and health records; older databases upgrade automatically.
 
 ## Demo logins
 `admin` / `admin123`, `staff` / `staff123`, `customer` / `customer123`

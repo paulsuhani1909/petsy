@@ -9,6 +9,7 @@ public class Pet {
     public double price;
     public boolean vaccinated;
     public boolean sold;
+    public byte[] photo; // small JPEG, null if none
     public long reservedFor; // customer id holding a reservation, 0 if none
     public String notes;
 

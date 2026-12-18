@@ -56,6 +56,7 @@ public class ReportsActivity extends AppCompatActivity {
         findViewById(R.id.btnSalesCsv).setOnClickListener(v -> exportSalesCsv());
         findViewById(R.id.btnSalesPdf).setOnClickListener(v -> exportSalesPdf());
         findViewById(R.id.btnInventoryCsv).setOnClickListener(v -> exportInventoryCsv());
+        findViewById(R.id.btnProductsCsv).setOnClickListener(v -> exportProductsCsv());
 
         View btnBackup = findViewById(R.id.btnBackup);
         View btnRestore = findViewById(R.id.btnRestore);
@@ -109,6 +110,15 @@ public class ReportsActivity extends AppCompatActivity {
             ShareHelper.shareFile(this, f, "application/pdf", "Petsy sales report");
         } catch (IOException e) {
             Toast.makeText(this, "Could not create the PDF", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void exportProductsCsv() {
+        try {
+            File f = CsvExport.productsCsv(this, db.getProducts());
+            ShareHelper.shareFile(this, f, "text/csv", "Petsy accessories stock (CSV)");
+        } catch (IOException e) {
+            Toast.makeText(this, "Could not create the file", Toast.LENGTH_SHORT).show();
         }
     }
 

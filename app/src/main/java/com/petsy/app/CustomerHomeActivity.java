@@ -12,6 +12,7 @@ import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -31,6 +32,7 @@ public class CustomerHomeActivity extends AppCompatActivity {
     private TextView tvEmpty, tvSub;
     private String category = "All";
     private String query = "";
+    private int sort = 0;
 
     private final ActivityResultLauncher<String> notificationPermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> { });
@@ -84,6 +86,18 @@ public class CustomerHomeActivity extends AppCompatActivity {
             }
         });
 
+        final String[] sortNames = {"Newest first", "Price: low to high", "Price: high to low",
+                "Youngest first", "Name A to Z"};
+        TextView tvSort = findViewById(R.id.tvSort);
+        tvSort.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle("Sort by")
+                .setItems(sortNames, (d, which) -> {
+                    sort = which;
+                    tvSort.setText("Sort: " + sortNames[which] + " ▾");
+                    loadPets();
+                })
+                .show());
+
         findViewById(R.id.tvScanTag).setOnClickListener(v -> scanner.launch(ScanHelper.options()));
         CustomerNavHelper.setup(this, R.id.cnavBrowse);
 
@@ -97,11 +111,14 @@ public class CustomerHomeActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (db != null) loadPets();
+        if (db != null) {
+            db.releaseExpiredReservations();
+            loadPets();
+        }
     }
 
     private void loadPets() {
-        List<Pet> pets = db.getBrowsePets(query, category, Session.customerId);
+        List<Pet> pets = db.getBrowsePets(query, category, Session.customerId, sort);
         adapter.setItems(pets);
         tvSub.setText(pets.size() + (pets.size() == 1 ? " pet available" : " pets available"));
         tvEmpty.setVisibility(pets.isEmpty() ? View.VISIBLE : View.GONE);

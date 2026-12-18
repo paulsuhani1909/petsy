@@ -13,6 +13,7 @@ import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -32,6 +33,8 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvCount, tvEmpty;
     private String category = "All";
     private String query = "";
+    private int sort = 0;
+    private int availability = 0;
 
     // Declared after "db" on purpose: the callback uses it.
     private final ActivityResultLauncher<String> notificationPermission =
@@ -76,6 +79,29 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.tvScan).setOnClickListener(v -> scanner.launch(ScanHelper.options()));
         findViewById(R.id.tvLogout).setOnClickListener(v -> AuthHelper.logout(this));
 
+        final String[] sortNames = {"Newest first", "Price: low to high", "Price: high to low",
+                "Youngest first", "Name A to Z"};
+        TextView tvSort = findViewById(R.id.tvSort);
+        tvSort.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle("Sort by")
+                .setItems(sortNames, (d, which) -> {
+                    sort = which;
+                    tvSort.setText("Sort: " + sortNames[which] + " ▾");
+                    loadPets();
+                })
+                .show());
+
+        final String[] showNames = {"All pets", "Available only", "Sold only", "Reserved only"};
+        TextView tvShow = findViewById(R.id.tvShow);
+        tvShow.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle("Show")
+                .setItems(showNames, (d, which) -> {
+                    availability = which;
+                    tvShow.setText("Show: " + showNames[which] + " ▾");
+                    loadPets();
+                })
+                .show());
+
         RecyclerView recycler = findViewById(R.id.recyclerPets);
         recycler.setLayoutManager(new LinearLayoutManager(this));
         adapter = new PetAdapter(pet -> {
@@ -111,6 +137,7 @@ public class MainActivity extends AppCompatActivity {
         fab.setOnClickListener(v -> startActivity(new Intent(this, AddEditPetActivity.class)));
 
         NavHelper.setup(this, R.id.navPets);
+        ReminderScheduler.scheduleDailySummary(this);
         showAlerts();
     }
 
@@ -128,12 +155,13 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (db != null) {
+            db.releaseExpiredReservations();
             loadPets(); // refresh after returning from add, edit, delete or a sale
         }
     }
 
     private void loadPets() {
-        List<Pet> pets = db.getPets(query, category);
+        List<Pet> pets = db.getPets(query, category, sort, availability);
         adapter.setItems(pets);
         tvCount.setText(pets.size() + (pets.size() == 1 ? " pet" : " pets"));
         tvEmpty.setVisibility(pets.isEmpty() ? View.VISIBLE : View.GONE);
