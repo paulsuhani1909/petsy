@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.content.Intent;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
+
 import com.journeyapps.barcodescanner.ScanOptions;
 
 /** Shared QR scan options and the "open the scanned pet" logic. */
@@ -24,17 +26,21 @@ public final class ScanHelper {
             Toast.makeText(a, "That is not a Petsy pet tag", Toast.LENGTH_SHORT).show();
             return;
         }
+
+        // First line is "PETSY:<id>"; older tags contain only that line.
+        String[] lines = contents.split("\n");
         long id;
         try {
-            id = Long.parseLong(contents.substring(QrHelper.PREFIX.length()));
+            id = Long.parseLong(lines[0].substring(QrHelper.PREFIX.length()).trim());
         } catch (NumberFormatException e) {
             Toast.makeText(a, "That is not a Petsy pet tag", Toast.LENGTH_SHORT).show();
             return;
         }
+
         Pet pet = new PetDBHelper(a).getPet(id);
         boolean customer = Keys.ROLE_CUSTOMER.equals(Session.role);
         if (pet == null) {
-            Toast.makeText(a, "Pet not found", Toast.LENGTH_SHORT).show();
+            showTagDetails(a, lines);
         } else if (customer && (pet.sold || (pet.reservedFor > 0 && pet.reservedFor != Session.customerId))) {
             Toast.makeText(a, "That pet is no longer available", Toast.LENGTH_SHORT).show();
         } else {
@@ -43,5 +49,23 @@ public final class ScanHelper {
             intent.putExtra(Keys.ROLE, Session.role);
             a.startActivity(intent);
         }
+    }
+
+    /** The pet is not in this phone's database, so show what the tag itself says. */
+    private static void showTagDetails(Activity a, String[] lines) {
+        StringBuilder details = new StringBuilder();
+        for (int i = 1; i < lines.length; i++) {
+            if (details.length() > 0) details.append('\n');
+            details.append(lines[i]);
+        }
+        if (details.length() == 0) {
+            Toast.makeText(a, "Pet not found in this phone's database", Toast.LENGTH_LONG).show();
+            return;
+        }
+        new AlertDialog.Builder(a)
+                .setTitle("Pet tag")
+                .setMessage(details + "\n\nThis pet is not in this phone's database.")
+                .setPositiveButton("OK", null)
+                .show();
     }
 }

@@ -77,7 +77,7 @@ public class PetDetailActivity extends AppCompatActivity {
         if (customer) {
             updateWishlistButton();
         } else {
-            Bitmap qr = QrHelper.make(pet.id, 480);
+            Bitmap qr = QrHelper.make(pet, 480);
             ImageView iv = findViewById(R.id.ivQr);
             if (qr != null) {
                 iv.setImageBitmap(qr);
